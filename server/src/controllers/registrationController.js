@@ -1,0 +1,7 @@
+const Registration = require('../models/Registration');
+const Event = require('../models/Event');
+async function register(req, res, next) { try { const event = await Event.findById(req.params.eventId); if (!event) return res.status(404).json({ message: 'Event not found' }); const count = await Registration.countDocuments({ event: event._id }); if (count >= event.capacity) return res.status(400).json({ message: 'This event is full' }); const item = await Registration.create({ event: event._id, student: req.user.id }); res.status(201).json(await item.populate('event')); } catch (error) { if (error.code === 11000) return res.status(409).json({ message: 'You are already registered' }); next(error); } }
+async function mine(req, res, next) { try { res.json(await Registration.find({ student: req.user.id }).populate('event').sort({ registeredAt: -1 })); } catch (error) { next(error); } }
+async function cancel(req, res, next) { try { const item = await Registration.findOneAndDelete({ _id: req.params.id, student: req.user.id }); if (!item) return res.status(404).json({ message: 'Registration not found' }); res.json({ message: 'Registration cancelled' }); } catch (error) { next(error); } }
+async function attendees(req, res, next) { try { res.json(await Registration.find({ event: req.params.eventId }).populate('student', 'name email').populate('event', 'title')); } catch (error) { next(error); } }
+module.exports = { register, mine, cancel, attendees };
