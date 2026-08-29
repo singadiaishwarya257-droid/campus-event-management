@@ -1,0 +1,5 @@
+import React from 'react';
+import { CalendarDays, LogOut, Ticket, LayoutDashboard } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+export default function Navbar() { const { user, logout } = useAuth(); return <nav className="navbar navbar-expand-lg py-3"><div className="container"><Link className="navbar-brand d-flex align-items-center gap-2" to="/"><span className="brand-mark"><CalendarDays size={18}/></span> campusly</Link><div className="d-flex align-items-center gap-2">{user?.role === 'student' && <Link className="nav-link d-none d-sm-flex align-items-center gap-2" to="/registrations"><Ticket size={16}/> My passes</Link>}{user?.role === 'admin' && <Link className="nav-link d-flex align-items-center gap-2" to="/admin"><LayoutDashboard size={16}/> Admin</Link>}{user ? <button className="btn btn-sm btn-outline-dark ms-2" onClick={logout}><LogOut size={15}/> <span className="d-none d-sm-inline">Log out</span></button> : <Link className="btn btn-sm btn-dark" to="/login">Sign in</Link>}</div></div></nav>; }

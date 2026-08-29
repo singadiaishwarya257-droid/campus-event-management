@@ -1,0 +1,10 @@
+require('dotenv').config();
+const express = require('express'); const cors = require('cors'); const connectDB = require('./config/db');
+const app = express();
+app.use(cors()); app.use(express.json());
+app.get('/api/health', (req, res) => res.json({ status: 'ok', service: 'Campusly API' }));
+app.use('/api/auth', require('./routes/authRoutes')); app.use('/api/events', require('./routes/eventRoutes')); app.use('/api/registrations', require('./routes/registrationRoutes'));
+app.use((error, req, res, next) => { console.error(error); res.status(error.name === 'ValidationError' ? 400 : 500).json({ message: error.name === 'ValidationError' ? Object.values(error.errors).map(item => item.message).join(', ') : 'Server error' }); });
+const port = process.env.PORT || 5000;
+if (require.main === module) connectDB().then(() => app.listen(port, () => console.log(`API running on port ${port}`))).catch(error => { console.error(error); process.exit(1); });
+module.exports = app;
