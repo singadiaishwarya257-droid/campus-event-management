@@ -194,7 +194,7 @@ Stores the event title, description, category, venue, date, capacity, optional i
 
 ### Registrations
 
-Connects a `student` reference to an `event` reference. A compound unique index on `{ student, event }` prevents duplicate registrations. Deleting an event also removes its registrations.
+Connects a `student` reference to an `event` reference and stores `status` (`registered` or `cancelled`) permanently. A compound unique index on `{ student, event }` prevents duplicate registrations, including after cancellation. Deleting an event also removes its registrations.
 
 The event list uses MongoDB aggregation to count registrations per event. The admin statistics endpoint aggregates event counts by category.
 
